@@ -12,7 +12,47 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- AUTH SCREEN (Sign In / Sign Up) -->
+  <div id="authScreen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="brand" style="justify-content:center; margin-bottom:14px;">
+        <div class="brand-logo">MP</div>
+        <div>
+          <h2>My Planner</h2>
+          <p class="subtitle" style="color:var(--text-muted);">Student & Career Hub</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabSignIn" class="btn btn-primary btn-sm" style="flex:1;">Sign In</button>
+        <button type="button" id="tabSignUp" class="btn btn-secondary btn-sm" style="flex:1;">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm" class="auth-form">
+        <input type="email" id="loginEmail" placeholder="Email Address *" required />
+        <input type="password" id="loginPassword" placeholder="Password *" required />
+        <button type="submit" id="signInBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signUpForm" class="auth-form hidden">
+        <input type="text" id="regName" placeholder="Full Name *" required />
+        <input type="text" id="regUniversity" placeholder="University Name *" required />
+        <input type="text" id="regCourse" placeholder="Course (e.g., B.Sc., B.Tech, M.Sc.) *" required />
+        <input type="text" id="regDepartment" placeholder="Department *" required />
+        <input type="text" id="regNo" placeholder="Registration / Roll No. *" required />
+        <input type="email" id="regEmail" placeholder="Email Address *" required />
+        <input type="password" id="regPassword" placeholder="Password (min 6 characters) *" minlength="6" required />
+        <button type="submit" id="signUpBtn" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p id="authError" class="text-danger" style="font-size:0.84rem; margin-top:10px; text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="brand">
@@ -35,30 +75,29 @@
 
     <!-- Main Content -->
     <main class="main-content">
-      <!-- Top Bar -->
       <header class="topbar">
         <div>
           <h1 id="pageTitle">Dashboard</h1>
           <p id="currentDateStr" class="date-label"></p>
         </div>
-        <div class="topbar-actions">
+        <div class="topbar-actions" style="display:flex; gap:8px; align-items:center;">
           <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode">🌙</button>
+          <button id="logoutTopBtn" class="btn btn-secondary btn-sm">Sign Out</button>
         </div>
       </header>
 
-      <!-- Views Container -->
       <div class="views-container">
         <!-- 1. DASHBOARD -->
         <section id="view-dashboard" class="view active">
           <div class="welcome-banner">
             <div>
               <h2 id="welcomeText">Welcome back!</h2>
-              <p>Stay on top of your classes, 80% attendance target, research deadlines, and goals.</p>
+              <p id="studentMetaLine">Stay on top of your classes, 80% attendance target, research deadlines, and goals.</p>
             </div>
             <div class="quick-actions">
-              <button class="btn btn-light" onclick="switchView('planner')">+ Task</button>
-              <button class="btn btn-light" onclick="switchView('academic')">+ Class/Att.</button>
-              <button class="btn btn-light" onclick="switchView('finance')">+ Expense</button>
+              <button class="btn btn-light" data-goto="planner">+ Task</button>
+              <button class="btn btn-light" data-goto="academic">+ Class/Att.</button>
+              <button class="btn btn-light" data-goto="finance">+ Expense</button>
             </div>
           </div>
 
@@ -73,7 +112,7 @@
               <small id="statAttendanceNote" class="stat-note">Target: 80% min</small>
             </div>
             <div class="stat-card">
-              <span class="stat-label">Active Internships</span>
+              <span class="stat-label">Tracked Opportunities</span>
               <h3 id="statInternships">0</h3>
             </div>
             <div class="stat-card">
@@ -95,7 +134,7 @@
 
           <div class="two-col-grid">
             <div class="card">
-              <h3>Academic & Skills Overview</h3>
+              <h3>Skills Progress Overview</h3>
               <div class="chart-wrap"><canvas id="dashSkillsChart"></canvas></div>
             </div>
             <div class="card">
@@ -157,7 +196,7 @@
             <form id="subjectForm" class="form-grid">
               <input type="hidden" id="subjectId" />
               <input type="text" id="subName" placeholder="Subject Name *" required />
-              <input type="text" id="subSemester" placeholder="Semester (e.g., Sem 3)" required />
+              <input type="text" id="subSemester" placeholder="Semester (e.g., Sem 3) *" required />
               <input type="text" id="subFaculty" placeholder="Faculty / Teacher Name" />
               <select id="subType">
                 <option value="Theory">Theory</option>
@@ -187,7 +226,6 @@
           <div class="card">
             <h3>Add Internship / Fellowship / Scholarship</h3>
             <form id="researchForm" class="form-grid">
-              <input type="hidden" id="resId" />
               <input type="text" id="resOrg" placeholder="Organization / Institute *" required />
               <input type="text" id="resProgram" placeholder="Program Name *" required />
               <input type="date" id="resOpen" title="Application Open Date" />
@@ -227,7 +265,6 @@
           <div class="card">
             <h3>Add Skill / Course</h3>
             <form id="skillForm" class="form-grid">
-              <input type="hidden" id="skillId" />
               <input type="text" id="skillName" placeholder="Skill / Course Name *" required />
               <select id="skillCategory">
                 <option value="Laboratory">Laboratory</option>
@@ -306,31 +343,37 @@
         <!-- 7. SETTINGS & BACKUP -->
         <section id="view-settings" class="view">
           <div class="card">
-            <h3>Profile Settings</h3>
+            <h3>Student Profile Details</h3>
             <form id="profileForm" class="form-grid">
-              <input type="text" id="profileName" placeholder="Your Name" />
-              <input type="text" id="profileCourse" placeholder="Degree / Major" />
-              <input type="text" id="profileGoal" placeholder="Minimum Attendance Target (%)" value="80" />
-              <button type="submit" class="btn btn-primary">Save Profile</button>
+              <input type="text" id="profileName" placeholder="Full Name *" required />
+              <input type="text" id="profileUniversity" placeholder="University Name *" required />
+              <input type="text" id="profileCourse" placeholder="Course *" required />
+              <input type="text" id="profileDepartment" placeholder="Department *" required />
+              <input type="text" id="profileRegNo" placeholder="Reg. No. *" required />
+              <input type="number" id="profileGoal" min="1" max="100" placeholder="Min. Attendance (%)" value="80" />
+              <button type="submit" class="btn btn-primary">Update Profile</button>
             </form>
           </div>
 
           <div class="card">
             <h3>Backup, Export & Import</h3>
-            <p class="muted-text">All your data is saved securely in your browser's localStorage and persists after refreshing. Export a JSON backup regularly to move data between devices or store in Google Drive.</p>
+            <p class="muted-text">Your data syncs automatically to your Firebase account and is also kept in local browser storage.</p>
             <div class="btn-group">
               <button id="exportBtn" class="btn btn-primary">Export Backup (JSON)</button>
               <label class="btn btn-secondary file-label">
                 Import Backup (JSON)
                 <input type="file" id="importInput" accept=".json" hidden />
               </label>
-              <button id="resetDataBtn" class="btn btn-danger">Reset All Data</button>
+              <button id="resetDataBtn" class="btn btn-danger">Reset Planner Data</button>
             </div>
           </div>
 
           <div class="card">
-            <h3>Account & Cloud Sync Note</h3>
-            <p class="muted-text">This zero-backend build runs 100% locally on your Android device via GitHub Pages for speed, privacy, and offline access. To add multi-device live cloud sync later, connect a free Firebase Firestore project directly inside <code>app.js</code>.</p>
+            <h3>Account</h3>
+            <p id="accountEmailDisplay" class="muted-text"></p>
+            <div class="btn-group">
+              <button id="logoutSettingsBtn" class="btn btn-danger">Sign Out</button>
+            </div>
           </div>
         </section>
       </div>
@@ -349,6 +392,6 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
