@@ -1,1 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1E36" />
+  <title>My Planner — Student & Career Hub</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">MP</div>
+        <div>
+          <h2>My Planner</h2>
+          <p class="subtitle">Academic & Career Hub</p>
+        </div>
+      </div>
+      <nav class="nav-links" id="desktopNav">
+        <button class="nav-btn active" data-view="dashboard"><span>📊</span> Dashboard</button>
+        <button class="nav-btn" data-view="planner"><span>✅</span> Daily Planner</button>
+        <button class="nav-btn" data-view="academic"><span>🎓</span> Academics & Attendance</button>
+        <button class="nav-btn" data-view="research"><span>🔬</span> Research & Internships</button>
+        <button class="nav-btn" data-view="skills"><span>💡</span> Skills & Learning</button>
+        <button class="nav-btn" data-view="finance"><span>💰</span> Finance Manager</button>
+        <button class="nav-btn" data-view="settings"><span>⚙️</span> Settings & Backup</button>
+      </nav>
+    </aside>
 
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="currentDateStr" class="date-label"></p>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode">🌙</button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="views-container">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="welcome-banner">
+            <div>
+              <h2 id="welcomeText">Welcome back!</h2>
+              <p>Stay on top of your classes, 80% attendance target, research deadlines, and goals.</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-light" onclick="switchView('planner')">+ Task</button>
+              <button class="btn btn-light" onclick="switchView('academic')">+ Class/Att.</button>
+              <button class="btn btn-light" onclick="switchView('finance')">+ Expense</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Tasks Pending / Done</span>
+              <h3 id="statTasks">0 / 0</h3>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Overall Attendance</span>
+              <h3 id="statAttendance">0%</h3>
+              <small id="statAttendanceNote" class="stat-note">Target: 80% min</small>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Active Internships</span>
+              <h3 id="statInternships">0</h3>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Monthly Balance</span>
+              <h3 id="statBalance">₹0</h3>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Today's Tasks</h3>
+              <div id="dashTodayTasks" class="list-container"></div>
+            </div>
+            <div class="card">
+              <h3>Upcoming Deadlines</h3>
+              <div id="dashDeadlines" class="list-container"></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Academic & Skills Overview</h3>
+              <div class="chart-wrap"><canvas id="dashSkillsChart"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Monthly Income vs Expenses</h3>
+              <div class="chart-wrap"><canvas id="dashFinanceChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DAILY PLANNER -->
+        <section id="view-planner" class="view">
+          <div class="card">
+            <h3>Add / Edit Task</h3>
+            <form id="taskForm" class="form-grid">
+              <input type="hidden" id="taskId" />
+              <input type="text" id="taskTitle" placeholder="Task title *" required />
+              <input type="text" id="taskDesc" placeholder="Description / notes" />
+              <input type="date" id="taskDate" required />
+              <input type="time" id="taskTime" />
+              <select id="taskPriority">
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+              <select id="taskCategory">
+                <option value="Academic">Academic</option>
+                <option value="Research">Research</option>
+                <option value="Personal">Personal</option>
+                <option value="Other">Other</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Save Task</button>
+              <button type="button" id="cancelTaskEdit" class="btn btn-secondary hidden">Cancel</button>
+            </form>
+          </div>
+
+          <div class="filter-bar">
+            <select id="taskFilterView">
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+            </select>
+            <select id="taskFilterStatus">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="card">
+            <h3>Your Tasks</h3>
+            <div id="taskList" class="list-container"></div>
+          </div>
+        </section>
+
+        <!-- 3. ACADEMIC MANAGER + 80% ATTENDANCE TRACKER -->
+        <section id="view-academic" class="view">
+          <div class="card">
+            <h3>Add Subject (Includes 80% Attendance Tracker)</h3>
+            <form id="subjectForm" class="form-grid">
+              <input type="hidden" id="subjectId" />
+              <input type="text" id="subName" placeholder="Subject Name *" required />
+              <input type="text" id="subSemester" placeholder="Semester (e.g., Sem 3)" required />
+              <input type="text" id="subFaculty" placeholder="Faculty / Teacher Name" />
+              <select id="subType">
+                <option value="Theory">Theory</option>
+                <option value="Practical">Practical</option>
+                <option value="Theory + Practical">Theory + Practical</option>
+              </select>
+              <input type="number" id="subTotal" min="0" placeholder="Total Classes Held" value="0" />
+              <input type="number" id="subAttended" min="0" placeholder="Classes Attended" value="0" />
+              <input type="text" id="subGrade" placeholder="Marks / Grade (optional)" />
+              <input type="text" id="subAssignment" placeholder="Next Assignment / Exam Date" />
+              <input type="text" id="subNotes" placeholder="Notes / Resource Link" />
+              <button type="submit" class="btn btn-primary">Save Subject</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Subjects & Attendance Status</h3>
+              <span class="badge badge-info">Min. Required: 80%</span>
+            </div>
+            <div id="subjectList" class="list-container"></div>
+          </div>
+        </section>
+
+        <!-- 4. RESEARCH & INTERNSHIP TRACKER -->
+        <section id="view-research" class="view">
+          <div class="card">
+            <h3>Add Internship / Fellowship / Scholarship</h3>
+            <form id="researchForm" class="form-grid">
+              <input type="hidden" id="resId" />
+              <input type="text" id="resOrg" placeholder="Organization / Institute *" required />
+              <input type="text" id="resProgram" placeholder="Program Name *" required />
+              <input type="date" id="resOpen" title="Application Open Date" />
+              <input type="date" id="resClose" title="Application Close Date" required />
+              <input type="text" id="resEligibility" placeholder="Eligibility Criteria" />
+              <input type="text" id="resStipend" placeholder="Stipend / Funding" />
+              <select id="resStatus">
+                <option value="Interested">Interested</option>
+                <option value="Planning">Planning</option>
+                <option value="Applied">Applied</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+              <select id="resLOR">
+                <option value="Not Required">LOR: Not Required</option>
+                <option value="Pending">LOR: Pending</option>
+                <option value="Requested">LOR: Requested</option>
+                <option value="Submitted">LOR: Submitted</option>
+              </select>
+              <input type="date" id="resInterview" title="Interview Date" />
+              <input type="text" id="resDocs" placeholder="Required Docs (e.g., CV, Transcript)" />
+              <input type="url" id="resLink" placeholder="Application URL (https://...)" />
+              <input type="text" id="resNotes" placeholder="Notes" />
+              <button type="submit" class="btn btn-primary">Save Opportunity</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Tracked Opportunities</h3>
+            <div id="researchList" class="list-container"></div>
+          </div>
+        </section>
+
+        <!-- 5. SKILLS & LEARNING MANAGER -->
+        <section id="view-skills" class="view">
+          <div class="card">
+            <h3>Add Skill / Course</h3>
+            <form id="skillForm" class="form-grid">
+              <input type="hidden" id="skillId" />
+              <input type="text" id="skillName" placeholder="Skill / Course Name *" required />
+              <select id="skillCategory">
+                <option value="Laboratory">Laboratory</option>
+                <option value="Research">Research</option>
+                <option value="Academic Writing">Academic Writing</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Computer Skills">Computer Skills</option>
+                <option value="Communication">Communication</option>
+                <option value="Others">Others</option>
+              </select>
+              <select id="skillStatus">
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress" selected>In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <input type="number" id="skillProgress" min="0" max="100" placeholder="Progress % (0-100)" value="0" />
+              <input type="text" id="skillProvider" placeholder="Provider (e.g., Coursera, NPTEL)" />
+              <input type="date" id="skillStart" title="Start Date" />
+              <input type="date" id="skillEnd" title="Completion Date" />
+              <input type="url" id="skillCert" placeholder="Certificate URL" />
+              <input type="text" id="skillNotes" placeholder="Personal Notes" />
+              <button type="submit" class="btn btn-primary">Save Skill</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Your Skills Portfolio</h3>
+            <div id="skillList" class="list-container"></div>
+          </div>
+        </section>
+
+        <!-- 6. FINANCE MANAGER -->
+        <section id="view-finance" class="view">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Monthly Income</span>
+              <h3 id="finIncome" class="text-success">₹0</h3>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Monthly Expenses</span>
+              <h3 id="finExpense" class="text-danger">₹0</h3>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Available Balance</span>
+              <h3 id="finBalance">₹0</h3>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Add Transaction</h3>
+            <form id="financeForm" class="form-grid">
+              <select id="finType">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <input type="number" id="finAmount" min="0.01" step="0.01" placeholder="Amount (₹) *" required />
+              <input type="date" id="finDate" required />
+              <input type="text" id="finCategory" placeholder="Category (Food, Books, Stipend)" required />
+              <input type="text" id="finDesc" placeholder="Description" />
+              <button type="submit" class="btn btn-primary">Add Transaction</button>
+            </form>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Transaction History</h3>
+              <div id="financeList" class="list-container"></div>
+            </div>
+            <div class="card">
+              <h3>Expense Breakdown</h3>
+              <div class="chart-wrap"><canvas id="financeCategoryChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SETTINGS & BACKUP -->
+        <section id="view-settings" class="view">
+          <div class="card">
+            <h3>Profile Settings</h3>
+            <form id="profileForm" class="form-grid">
+              <input type="text" id="profileName" placeholder="Your Name" />
+              <input type="text" id="profileCourse" placeholder="Degree / Major" />
+              <input type="text" id="profileGoal" placeholder="Minimum Attendance Target (%)" value="80" />
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Backup, Export & Import</h3>
+            <p class="muted-text">All your data is saved securely in your browser's localStorage and persists after refreshing. Export a JSON backup regularly to move data between devices or store in Google Drive.</p>
+            <div class="btn-group">
+              <button id="exportBtn" class="btn btn-primary">Export Backup (JSON)</button>
+              <label class="btn btn-secondary file-label">
+                Import Backup (JSON)
+                <input type="file" id="importInput" accept=".json" hidden />
+              </label>
+              <button id="resetDataBtn" class="btn btn-danger">Reset All Data</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Account & Cloud Sync Note</h3>
+            <p class="muted-text">This zero-backend build runs 100% locally on your Android device via GitHub Pages for speed, privacy, and offline access. To add multi-device live cloud sync later, connect a free Firebase Firestore project directly inside <code>app.js</code>.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="mobileNav">
+      <button class="bnav-btn active" data-view="dashboard"><span>📊</span>Home</button>
+      <button class="bnav-btn" data-view="planner"><span>✅</span>Tasks</button>
+      <button class="bnav-btn" data-view="academic"><span>🎓</span>Study</button>
+      <button class="bnav-btn" data-view="research"><span>🔬</span>Intern</button>
+      <button class="bnav-btn" data-view="skills"><span>💡</span>Skills</button>
+      <button class="bnav-btn" data-view="finance"><span>💰</span>Money</button>
+      <button class="bnav-btn" data-view="settings"><span>⚙️</span>More</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
